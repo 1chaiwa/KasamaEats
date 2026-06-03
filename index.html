@@ -1,0 +1,525 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Kasama Eats - Food Delivery in Kasama</title>
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            overflow: hidden;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        header {
+            background: #ff6b35;
+            color: white;
+            padding: 20px;
+            text-align: center;
+        }
+
+        header h1 {
+            font-size: 2em;
+            margin-bottom: 5px;
+        }
+
+        .subtitle {
+            font-size: 0.9em;
+            opacity: 0.9;
+        }
+
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (max-width: 768px) {
+            .main-content {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .menu-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+        }
+
+        .menu-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 15px;
+            border-radius: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+            transition: transform 0.2s;
+        }
+
+        .menu-item:hover {
+            transform: translateX(5px);
+        }
+
+        .item-info h3 {
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .item-info p {
+            color: #666;
+            font-size: 0.9em;
+        }
+
+        .price {
+            color: #ff6b35;
+            font-weight: bold;
+            font-size: 1.2em;
+            margin-top: 5px;
+        }
+
+        .add-btn {
+            background: #ff6b35;
+            color: white;
+            border: none;
+            padding: 8px 20px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        .add-btn:hover {
+            background: #ff5722;
+        }
+
+        .cart-section {
+            background: #f9f9f9;
+            padding: 20px;
+            border-radius: 15px;
+            position: sticky;
+            top: 20px;
+            height: fit-content;
+        }
+
+        .cart-section h2 {
+            margin-bottom: 20px;
+            color: #333;
+        }
+
+        .cart-items {
+            max-height: 300px;
+            overflow-y: auto;
+            margin-bottom: 20px;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .total {
+            font-size: 1.3em;
+            font-weight: bold;
+            margin: 15px 0;
+            padding-top: 15px;
+            border-top: 2px solid #ddd;
+        }
+
+        .payment-methods {
+            margin: 20px 0;
+        }
+
+        .payment-methods label {
+            display: block;
+            margin: 10px 0;
+            cursor: pointer;
+        }
+
+        .order-btn {
+            width: 100%;
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 1.1em;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.3s;
+        }
+
+        .order-btn:hover {
+            background: #45a049;
+        }
+
+        .map-container {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
+        }
+
+        #map {
+            height: 400px;
+            border-radius: 10px;
+            margin-top: 15px;
+        }
+
+        .location-input {
+            margin-bottom: 15px;
+        }
+
+        .location-input input {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            margin-top: 5px;
+        }
+
+        .delivery-status {
+            margin-top: 15px;
+            padding: 10px;
+            background: #e3f2fd;
+            border-radius: 5px;
+            display: none;
+        }
+
+        .delivery-status.active {
+            display: block;
+        }
+
+        button:disabled {
+            background: #ccc;
+            cursor: not-allowed;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.05); }
+            100% { transform: scale(1); }
+        }
+
+        .delivery-active {
+            animation: pulse 1s infinite;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>🍕 Kasama Eats</h1>
+            <div class="subtitle">Fast Food Delivery in Kasama, Zambia</div>
+        </header>
+
+        <div class="main-content">
+            <div class="menu-section">
+                <h2>📋 Our Menu</h2>
+                <div id="menu-items"></div>
+            </div>
+
+            <div class="cart-section">
+                <h2>🛒 Your Order</h2>
+                <div id="cart-items" class="cart-items"></div>
+                <div class="total" id="total">Total: ZMW 0.00</div>
+                
+                <div class="payment-methods">
+                    <h3>💳 Payment Method</h3>
+                    <label>
+                        <input type="radio" name="payment" value="cash" checked> 💵 Cash on Delivery
+                    </label>
+                    <label>
+                        <input type="radio" name="payment" value="mobile_money"> 📱 Mobile Money (Airtel/MTN)
+                    </label>
+                </div>
+
+                <button class="order-btn" onclick="placeOrder()">🚚 Place Order</button>
+            </div>
+        </div>
+
+        <div class="map-container">
+            <h3>📍 Delivery Location</h3>
+            <div class="location-input">
+                <label>Your Address in Kasama:</label>
+                <input type="text" id="address" placeholder="e.g., Chambeshi Street, near Shoprite, Kasama" value="Shoprite Kasama">
+            </div>
+            <div id="map"></div>
+            <div id="delivery-status" class="delivery-status"></div>
+        </div>
+    </div>
+
+    <script>
+        // Menu Data
+        const menu = [
+            { id: 1, name: "Nshima with Chicken", description: "Traditional nshima with grilled chicken", price: 45 },
+            { id: 2, name: "Beef Burger", description: "Juicy beef patty with fries", price: 35 },
+            { id: 3, name: "Pizza Margherita", description: "Fresh tomatoes and mozzarella", price: 60 },
+            { id: 4, name: "Fried Fish", description: "Fresh bream with vegetables", price: 50 },
+            { id: 5, name: "Vegetable Rice", description: "Mixed vegetables with rice", price: 30 },
+            { id: 6, name: "Chicken Wings", description: "Spicy grilled wings", price: 40 }
+        ];
+
+        let cart = [];
+        let map;
+        let marker;
+        let deliveryInterval;
+
+        // Initialize map
+        function initMap() {
+            // Kasama coordinates (approximate center)
+            const kasamaCenter = [-10.2129, 31.1809];
+            
+            map = L.map('map').setView(kasamaCenter, 13);
+            
+            L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+                attribution: '© OpenStreetMap contributors'
+            }).addTo(map);
+            
+            // Add marker at center
+            marker = L.marker(kasamaCenter).addTo(map);
+            marker.bindPopup("📍 Your delivery location").openPopup();
+            
+            // Add click handler
+            map.on('click', function(e) {
+                updateLocation(e.latlng.lat, e.latlng.lng);
+            });
+        }
+
+        function updateLocation(lat, lng) {
+            marker.setLatLng([lat, lng]);
+            // Reverse geocoding would go here in production
+            document.getElementById('address').value = `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)} - Kasama`;
+        }
+
+        // Render menu
+        function renderMenu() {
+            const menuContainer = document.getElementById('menu-items');
+            menuContainer.innerHTML = '';
+            
+            menu.forEach(item => {
+                const menuItem = document.createElement('div');
+                menuItem.className = 'menu-item';
+                menuItem.innerHTML = `
+                    <div class="item-info">
+                        <h3>${item.name}</h3>
+                        <p>${item.description}</p>
+                        <div class="price">ZMW ${item.price}</div>
+                    </div>
+                    <button class="add-btn" onclick="addToCart(${item.id})">Add</button>
+                `;
+                menuContainer.appendChild(menuItem);
+            });
+        }
+
+        // Add to cart
+        function addToCart(itemId) {
+            const item = menu.find(i => i.id === itemId);
+            const existingItem = cart.find(i => i.id === itemId);
+            
+            if (existingItem) {
+                existingItem.quantity++;
+            } else {
+                cart.push({ ...item, quantity: 1 });
+            }
+            
+            renderCart();
+        }
+
+        // Render cart
+        function renderCart() {
+            const cartContainer = document.getElementById('cart-items');
+            const totalElement = document.getElementById('total');
+            
+            if (cart.length === 0) {
+                cartContainer.innerHTML = '<p style="text-align:center; color:#999;">Your cart is empty</p>';
+                totalElement.innerHTML = 'Total: ZMW 0.00';
+                return;
+            }
+            
+            cartContainer.innerHTML = '';
+            let total = 0;
+            
+            cart.forEach(item => {
+                const itemTotal = item.price * item.quantity;
+                total += itemTotal;
+                
+                const cartItem = document.createElement('div');
+                cartItem.className = 'cart-item';
+                cartItem.innerHTML = `
+                    <div>
+                        <strong>${item.name}</strong> x ${item.quantity}
+                        <br>
+                        <small>ZMW ${item.price} each</small>
+                    </div>
+                    <div>
+                        ZMW ${itemTotal}
+                        <button onclick="removeFromCart(${item.id})" style="margin-left:10px; background:#ff4444; color:white; border:none; padding:2px 8px; border-radius:5px; cursor:pointer;">×</button>
+                    </div>
+                `;
+                cartContainer.appendChild(cartItem);
+            });
+            
+            totalElement.innerHTML = `Total: ZMW ${total.toFixed(2)}`;
+        }
+
+        // Remove from cart
+        function removeFromCart(itemId) {
+            const index = cart.findIndex(i => i.id === itemId);
+            if (index !== -1) {
+                if (cart[index].quantity > 1) {
+                    cart[index].quantity--;
+                } else {
+                    cart.splice(index, 1);
+                }
+                renderCart();
+            }
+        }
+
+        // Simulate delivery with Google Maps directions
+        function simulateDelivery(address) {
+            const statusDiv = document.getElementById('delivery-status');
+            const orderBtn = document.querySelector('.order-btn');
+            
+            statusDiv.className = 'delivery-status active';
+            statusDiv.innerHTML = `
+                <h4>🚚 Delivery Tracking</h4>
+                <p><strong>Status:</strong> Order confirmed!</p>
+                <p><strong>Delivery Boy:</strong> John Banda (📞 +260 97 123 4567)</p>
+                <p><strong>Your Location:</strong> ${address}</p>
+                <p id="tracking-msg">📍 Delivery boy is picking up your order...</p>
+                <div id="progress-bar" style="width:100%; background:#ddd; border-radius:10px; margin-top:10px; overflow:hidden;">
+                    <div id="progress-fill" style="width:0%; background:#4CAF50; height:30px; transition:width 0.5s; line-height:30px; color:white; text-align:center;">0%</div>
+                </div>
+            `;
+            
+            orderBtn.disabled = true;
+            
+            // Simulate delivery progress
+            let progress = 0;
+            deliveryInterval = setInterval(() => {
+                progress += 10;
+                const fill = document.getElementById('progress-fill');
+                const msg = document.getElementById('tracking-msg');
+                
+                if (fill) {
+                    fill.style.width = progress + '%';
+                    fill.textContent = progress + '%';
+                }
+                
+                if (progress === 30) {
+                    msg.textContent = '🚶 Delivery boy is en route to your location...';
+                } else if (progress === 60) {
+                    msg.textContent = '🚲 Almost there! Delivery boy is near your area...';
+                } else if (progress === 90) {
+                    msg.textContent = '🔔 Delivery boy is at your doorstep!';
+                } else if (progress >= 100) {
+                    clearInterval(deliveryInterval);
+                    msg.textContent = '✅ Delivered! Thank you for ordering from Kasama Eats!';
+                    if (fill) fill.style.background = '#45a049';
+                    
+                    // Open Google Maps directions
+                    const encodedAddress = encodeURIComponent(address + ', Kasama, Zambia');
+                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`, '_blank');
+                    
+                    setTimeout(() => {
+                        alert('🎉 Your food has been delivered! Enjoy your meal!\n\nPlease pay the delivery boy with ' + getPaymentMethod());
+                        resetOrder();
+                    }, 3000);
+                }
+            }, 1500);
+        }
+        
+        function getPaymentMethod() {
+            const selected = document.querySelector('input[name="payment"]:checked').value;
+            return selected === 'cash' ? 'Cash' : 'Mobile Money';
+        }
+        
+        function resetOrder() {
+            cart = [];
+            renderCart();
+            const orderBtn = document.querySelector('.order-btn');
+            orderBtn.disabled = false;
+            
+            setTimeout(() => {
+                const statusDiv = document.getElementById('delivery-status');
+                statusDiv.className = 'delivery-status';
+            }, 5000);
+        }
+        
+        // Place order
+        function placeOrder() {
+            if (cart.length === 0) {
+                alert('Please add items to your cart first!');
+                return;
+            }
+            
+            const address = document.getElementById('address').value;
+            if (!address || address.trim() === '') {
+                alert('Please enter your delivery address in Kasama!');
+                return;
+            }
+            
+            const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
+            const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            
+            // Confirm order
+            const orderSummary = cart.map(item => `${item.name} x${item.quantity}`).join('\n');
+            const confirmation = confirm(
+                `📋 Order Summary:\n${orderSummary}\n\n💰 Total: ZMW ${total.toFixed(2)}\n💳 Payment: ${paymentMethod === 'cash' ? 'Cash on Delivery' : 'Mobile Money'}\n📍 Address: ${address}\n\nProceed with order?`
+            );
+            
+            if (confirmation) {
+                if (paymentMethod === 'mobile_money') {
+                    const phone = prompt('Enter your Mobile Money number (e.g., 097xxxxxx):');
+                    if (!phone || phone.length < 9) {
+                        alert('Invalid phone number. Please try again.');
+                        return;
+                    }
+                    alert(`✅ Payment of ZMW ${total.toFixed(2)} will be collected via Mobile Money from ${phone}`);
+                }
+                
+                // Start delivery simulation
+                simulateDelivery(address);
+                
+                // Show Google Maps directions in a new tab immediately
+                const encodedAddress = encodeURIComponent(address + ', Kasama, Zambia');
+                setTimeout(() => {
+                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}&travelmode=driving`, '_blank');
+                }, 1000);
+            }
+        }
+        
+        // Initialize app
+        function init() {
+            renderMenu();
+            initMap();
+        }
+        
+        // Start the app
+        init();
+    </script>
+</body>
+</html>
