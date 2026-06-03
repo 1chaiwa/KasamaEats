@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
-    <title>Kasama Eats - Food Delivery in Kasama</title>
+    <title>Kasama Eats - Complete Food Delivery System</title>
     <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <style>
@@ -21,7 +21,7 @@
         }
 
         .container {
-            max-width: 1200px;
+            max-width: 1400px;
             margin: 0 auto;
             background: white;
             border-radius: 20px;
@@ -148,6 +148,29 @@
             border-top: 2px solid #ddd;
         }
 
+        .customer-info {
+            background: white;
+            padding: 15px;
+            border-radius: 10px;
+            margin: 15px 0;
+        }
+
+        .customer-info input, .customer-info textarea {
+            width: 100%;
+            padding: 10px;
+            margin: 8px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 14px;
+        }
+
+        .customer-info label {
+            font-weight: bold;
+            color: #333;
+            margin-top: 10px;
+            display: block;
+        }
+
         .payment-methods {
             margin: 20px 0;
         }
@@ -156,6 +179,14 @@
             display: block;
             margin: 10px 0;
             cursor: pointer;
+            padding: 10px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            transition: background 0.3s;
+        }
+
+        .payment-methods label:hover {
+            background: #f0f0f0;
         }
 
         .order-btn {
@@ -171,8 +202,13 @@
             transition: background 0.3s;
         }
 
-        .order-btn:hover {
+        .order-btn:hover:not(:disabled) {
             background: #45a049;
+        }
+
+        .order-btn:disabled {
+            background: #ccc;
+            cursor: not-allowed;
         }
 
         .map-container {
@@ -188,43 +224,186 @@
             margin-top: 15px;
         }
 
-        .location-input {
-            margin-bottom: 15px;
-        }
-
-        .location-input input {
-            width: 100%;
-            padding: 10px;
-            border: 1px solid #ddd;
-            border-radius: 5px;
-            margin-top: 5px;
-        }
-
         .delivery-status {
             margin-top: 15px;
-            padding: 10px;
+            padding: 15px;
             background: #e3f2fd;
-            border-radius: 5px;
+            border-radius: 10px;
             display: none;
+            border-left: 4px solid #2196F3;
         }
 
         .delivery-status.active {
             display: block;
+            animation: slideIn 0.5s ease;
         }
 
-        button:disabled {
-            background: #ccc;
-            cursor: not-allowed;
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateY(-20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
         }
 
-        @keyframes pulse {
-            0% { transform: scale(1); }
-            50% { transform: scale(1.05); }
-            100% { transform: scale(1); }
+        .order-history {
+            margin-top: 20px;
+            padding: 20px;
+            background: #f9f9f9;
+            border-radius: 15px;
         }
 
-        .delivery-active {
-            animation: pulse 1s infinite;
+        .order-history h3 {
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .history-item {
+            background: white;
+            padding: 15px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            border-left: 4px solid #ff6b35;
+            cursor: pointer;
+            transition: transform 0.2s;
+        }
+
+        .history-item:hover {
+            transform: translateX(5px);
+        }
+
+        .status-badge {
+            display: inline-block;
+            padding: 3px 10px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            margin-left: 10px;
+        }
+
+        .status-pending {
+            background: #ff9800;
+            color: white;
+        }
+
+        .status-delivering {
+            background: #2196F3;
+            color: white;
+        }
+
+        .status-delivered {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .status-cancelled {
+            background: #f44336;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            animation: fadeIn 0.3s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 10% auto;
+            padding: 20px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 500px;
+            position: relative;
+            animation: slideDown 0.3s;
+        }
+
+        @keyframes slideDown {
+            from {
+                transform: translateY(-50px);
+                opacity: 0;
+            }
+            to {
+                transform: translateY(0);
+                opacity: 1;
+            }
+        }
+
+        .close {
+            color: #aaa;
+            float: right;
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .payment-modal {
+            text-align: center;
+        }
+
+        .payment-modal input {
+            width: 100%;
+            padding: 10px;
+            margin: 10px 0;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+        }
+
+        .confirm-payment {
+            background: #4CAF50;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            border-radius: 25px;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .progress-bar {
+            width: 100%;
+            background: #ddd;
+            border-radius: 10px;
+            margin-top: 10px;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            width: 0%;
+            background: #4CAF50;
+            height: 30px;
+            transition: width 0.5s;
+            line-height: 30px;
+            color: white;
+            text-align: center;
+        }
+
+        .delivery-boy-info {
+            background: #fff3e0;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+
+        button:active {
+            transform: scale(0.98);
         }
     </style>
 </head>
@@ -246,6 +425,17 @@
                 <div id="cart-items" class="cart-items"></div>
                 <div class="total" id="total">Total: ZMW 0.00</div>
                 
+                <div class="customer-info">
+                    <label>📞 Contact Number *</label>
+                    <input type="tel" id="phone" placeholder="e.g., 0971234567" required>
+                    
+                    <label>📍 Full Address *</label>
+                    <textarea id="address" rows="3" placeholder="Enter your complete address in Kasama (e.g., House No. 123, Chambeshi Street, near Shoprite)" required></textarea>
+                    
+                    <label>🏠 Landmark (Optional)</label>
+                    <input type="text" id="landmark" placeholder="e.g., Near the market, Blue gate">
+                </div>
+                
                 <div class="payment-methods">
                     <h3>💳 Payment Method</h3>
                     <label>
@@ -256,62 +446,226 @@
                     </label>
                 </div>
 
-                <button class="order-btn" onclick="placeOrder()">🚚 Place Order</button>
+                <button class="order-btn" onclick="processOrder()">🚚 Place Order</button>
             </div>
         </div>
 
         <div class="map-container">
-            <h3>📍 Delivery Location</h3>
+            <h3>📍 Delivery Location Map</h3>
             <div class="location-input">
-                <label>Your Address in Kasama:</label>
-                <input type="text" id="address" placeholder="e.g., Chambeshi Street, near Shoprite, Kasama" value="Shoprite Kasama">
+                <p><small>Click on map to set exact delivery point</small></p>
             </div>
             <div id="map"></div>
             <div id="delivery-status" class="delivery-status"></div>
         </div>
+
+        <div class="order-history">
+            <h3>📜 Your Order History</h3>
+            <div id="order-history"></div>
+        </div>
+    </div>
+
+    <!-- Payment Modal -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content payment-modal">
+            <span class="close" onclick="closePaymentModal()">&times;</span>
+            <h3>💳 Complete Payment</h3>
+            <div id="paymentDetails"></div>
+            <button class="confirm-payment" onclick="confirmPayment()">Confirm Payment</button>
+        </div>
     </div>
 
     <script>
+        // Database Setup using IndexedDB
+        let db;
+        let currentOrderId = null;
+        let map, marker, currentLocation = null;
+        let deliveryInterval = null;
+
         // Menu Data
         const menu = [
-            { id: 1, name: "Nshima with Chicken", description: "Traditional nshima with grilled chicken", price: 45 },
-            { id: 2, name: "Beef Burger", description: "Juicy beef patty with fries", price: 35 },
-            { id: 3, name: "Pizza Margherita", description: "Fresh tomatoes and mozzarella", price: 60 },
-            { id: 4, name: "Fried Fish", description: "Fresh bream with vegetables", price: 50 },
-            { id: 5, name: "Vegetable Rice", description: "Mixed vegetables with rice", price: 30 },
-            { id: 6, name: "Chicken Wings", description: "Spicy grilled wings", price: 40 }
+            { id: 1, name: "Nshima with Chicken", description: "Traditional nshima with grilled chicken & vegetables", price: 45, category: "Local" },
+            { id: 2, name: "Beef Burger", description: "Juicy beef patty with cheese, lettuce & fries", price: 35, category: "Fast Food" },
+            { id: 3, name: "Pizza Margherita", description: "Fresh tomatoes, mozzarella & basil", price: 60, category: "Italian" },
+            { id: 4, name: "Fried Fish", description: "Fresh bream with nshima & vegetables", price: 50, category: "Local" },
+            { id: 5, name: "Vegetable Rice", description: "Mixed vegetables with aromatic rice", price: 30, category: "Vegetarian" },
+            { id: 6, name: "Chicken Wings", description: "Spicy grilled wings with dipping sauce", price: 40, category: "Appetizer" },
+            { id: 7, name: "Breakfast Roll", description: "Egg, sausage & cheese roll", price: 25, category: "Breakfast" },
+            { id: 8, name: "Soda", description: "Coke, Fanta or Sprite", price: 8, category: "Beverages" }
         ];
 
         let cart = [];
-        let map;
-        let marker;
-        let deliveryInterval;
+
+        // Initialize IndexedDB
+        function initDatabase() {
+            const request = indexedDB.open('KasamaEatsDB', 1);
+            
+            request.onerror = function(event) {
+                console.error('Database error:', event.target.error);
+            };
+            
+            request.onsuccess = function(event) {
+                db = event.target.result;
+                console.log('Database opened successfully');
+                loadOrderHistory();
+            };
+            
+            request.onupgradeneeded = function(event) {
+                db = event.target.result;
+                
+                // Create orders store
+                if (!db.objectStoreNames.contains('orders')) {
+                    const orderStore = db.createObjectStore('orders', { keyPath: 'id', autoIncrement: true });
+                    orderStore.createIndex('phone', 'phone', { unique: false });
+                    orderStore.createIndex('date', 'date', { unique: false });
+                    orderStore.createIndex('status', 'status', { unique: false });
+                }
+                
+                console.log('Database created/upgraded');
+            };
+        }
+
+        // Save order to database
+        function saveOrder(orderData) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['orders'], 'readwrite');
+                const store = transaction.objectStore('orders');
+                const request = store.add(orderData);
+                
+                request.onsuccess = function() {
+                    console.log('Order saved with ID:', request.result);
+                    resolve(request.result);
+                };
+                
+                request.onerror = function() {
+                    console.error('Error saving order:', request.error);
+                    reject(request.error);
+                };
+            });
+        }
+
+        // Update order status
+        function updateOrderStatus(orderId, status, deliveryInfo = null) {
+            return new Promise((resolve, reject) => {
+                const transaction = db.transaction(['orders'], 'readwrite');
+                const store = transaction.objectStore('orders');
+                const request = store.get(orderId);
+                
+                request.onsuccess = function() {
+                    const order = request.result;
+                    if (order) {
+                        order.status = status;
+                        if (deliveryInfo) {
+                            order.deliveryInfo = deliveryInfo;
+                        }
+                        order.lastUpdated = new Date().toISOString();
+                        
+                        const updateRequest = store.put(order);
+                        updateRequest.onsuccess = () => resolve(order);
+                        updateRequest.onerror = () => reject(updateRequest.error);
+                    } else {
+                        reject('Order not found');
+                    }
+                };
+                
+                request.onerror = () => reject(request.error);
+            });
+        }
+
+        // Load order history
+        function loadOrderHistory() {
+            if (!db) return;
+            
+            const transaction = db.transaction(['orders'], 'readonly');
+            const store = transaction.objectStore('orders');
+            const phoneInput = document.getElementById('phone').value;
+            
+            let request;
+            if (phoneInput && phoneInput.length >= 9) {
+                const index = store.index('phone');
+                request = index.getAll(phoneInput);
+            } else {
+                request = store.getAll();
+            }
+            
+            request.onsuccess = function() {
+                const orders = request.result;
+                displayOrderHistory(orders.sort((a, b) => new Date(b.date) - new Date(a.date)));
+            };
+        }
+
+        // Display order history
+        function displayOrderHistory(orders) {
+            const historyDiv = document.getElementById('order-history');
+            
+            if (orders.length === 0) {
+                historyDiv.innerHTML = '<p style="text-align:center; color:#999;">No orders yet. Place your first order!</p>';
+                return;
+            }
+            
+            historyDiv.innerHTML = orders.map(order => `
+                <div class="history-item" onclick="viewOrderDetails(${order.id})">
+                    <div>
+                        <strong>Order #${order.id}</strong>
+                        <span class="status-badge status-${order.status}">${order.status.toUpperCase()}</span>
+                    </div>
+                    <div style="font-size: 12px; color: #666; margin-top: 5px;">
+                        ${new Date(order.date).toLocaleString()} | Total: ZMW ${order.total.toFixed(2)}
+                    </div>
+                    <div style="font-size: 12px; margin-top: 5px;">
+                        ${order.items.slice(0, 2).map(item => `${item.quantity}x ${item.name}`).join(', ')}${order.items.length > 2 ? '...' : ''}
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // View order details
+        function viewOrderDetails(orderId) {
+            const transaction = db.transaction(['orders'], 'readonly');
+            const store = transaction.objectStore('orders');
+            const request = store.get(orderId);
+            
+            request.onsuccess = function() {
+                const order = request.result;
+                if (order) {
+                    const itemsList = order.items.map(item => `${item.name} x${item.quantity} - ZMW ${(item.price * item.quantity).toFixed(2)}`).join('\n');
+                    alert(`📋 Order #${order.id}\n\nDate: ${new Date(order.date).toLocaleString()}\nItems:\n${itemsList}\n\nTotal: ZMW ${order.total.toFixed(2)}\nStatus: ${order.status.toUpperCase()}\nPayment: ${order.paymentMethod}\nDelivery Address: ${order.address}\nContact: ${order.phone}`);
+                }
+            };
+        }
 
         // Initialize map
         function initMap() {
-            // Kasama coordinates (approximate center)
             const kasamaCenter = [-10.2129, 31.1809];
-            
-            map = L.map('map').setView(kasamaCenter, 13);
+            map = L.map('map').setView(kasamaCenter, 14);
             
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 attribution: '© OpenStreetMap contributors'
             }).addTo(map);
             
-            // Add marker at center
-            marker = L.marker(kasamaCenter).addTo(map);
-            marker.bindPopup("📍 Your delivery location").openPopup();
+            marker = L.marker(kasamaCenter, { draggable: true }).addTo(map);
+            marker.bindPopup("<b>Your delivery point</b><br>Drag to adjust exact location").openPopup();
             
-            // Add click handler
+            marker.on('dragend', function(e) {
+                const position = marker.getLatLng();
+                currentLocation = position;
+                updateAddressFromCoords(position.lat, position.lng);
+            });
+            
             map.on('click', function(e) {
-                updateLocation(e.latlng.lat, e.latlng.lng);
+                marker.setLatLng(e.latlng);
+                currentLocation = e.latlng;
+                updateAddressFromCoords(e.latlng.lat, e.latlng.lng);
             });
         }
 
-        function updateLocation(lat, lng) {
-            marker.setLatLng([lat, lng]);
-            // Reverse geocoding would go here in production
-            document.getElementById('address').value = `Lat: ${lat.toFixed(4)}, Lng: ${lng.toFixed(4)} - Kasama`;
+        // Update address from coordinates (reverse geocoding simulation)
+        function updateAddressFromCoords(lat, lng) {
+            const addressField = document.getElementById('address');
+            const currentAddress = addressField.value;
+            if (!currentAddress || currentAddress.includes('Lat:')) {
+                addressField.value = `Location near (${lat.toFixed(4)}, ${lng.toFixed(4)}) - Kasama, Zambia`;
+            }
         }
 
         // Render menu
@@ -346,6 +700,7 @@
             }
             
             renderCart();
+            showNotification(`${item.name} added to cart!`, 'success');
         }
 
         // Render cart
@@ -375,7 +730,7 @@
                         <small>ZMW ${item.price} each</small>
                     </div>
                     <div>
-                        ZMW ${itemTotal}
+                        ZMW ${itemTotal.toFixed(2)}
                         <button onclick="removeFromCart(${item.id})" style="margin-left:10px; background:#ff4444; color:white; border:none; padding:2px 8px; border-radius:5px; cursor:pointer;">×</button>
                     </div>
                 `;
@@ -398,124 +753,249 @@
             }
         }
 
-        // Simulate delivery with Google Maps directions
-        function simulateDelivery(address) {
-            const statusDiv = document.getElementById('delivery-status');
-            const orderBtn = document.querySelector('.order-btn');
-            
-            statusDiv.className = 'delivery-status active';
-            statusDiv.innerHTML = `
-                <h4>🚚 Delivery Tracking</h4>
-                <p><strong>Status:</strong> Order confirmed!</p>
-                <p><strong>Delivery Boy:</strong> John Banda (📞 +260 97 123 4567)</p>
-                <p><strong>Your Location:</strong> ${address}</p>
-                <p id="tracking-msg">📍 Delivery boy is picking up your order...</p>
-                <div id="progress-bar" style="width:100%; background:#ddd; border-radius:10px; margin-top:10px; overflow:hidden;">
-                    <div id="progress-fill" style="width:0%; background:#4CAF50; height:30px; transition:width 0.5s; line-height:30px; color:white; text-align:center;">0%</div>
-                </div>
-            `;
-            
-            orderBtn.disabled = true;
-            
-            // Simulate delivery progress
-            let progress = 0;
-            deliveryInterval = setInterval(() => {
-                progress += 10;
-                const fill = document.getElementById('progress-fill');
-                const msg = document.getElementById('tracking-msg');
-                
-                if (fill) {
-                    fill.style.width = progress + '%';
-                    fill.textContent = progress + '%';
-                }
-                
-                if (progress === 30) {
-                    msg.textContent = '🚶 Delivery boy is en route to your location...';
-                } else if (progress === 60) {
-                    msg.textContent = '🚲 Almost there! Delivery boy is near your area...';
-                } else if (progress === 90) {
-                    msg.textContent = '🔔 Delivery boy is at your doorstep!';
-                } else if (progress >= 100) {
-                    clearInterval(deliveryInterval);
-                    msg.textContent = '✅ Delivered! Thank you for ordering from Kasama Eats!';
-                    if (fill) fill.style.background = '#45a049';
-                    
-                    // Open Google Maps directions
-                    const encodedAddress = encodeURIComponent(address + ', Kasama, Zambia');
-                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}`, '_blank');
-                    
-                    setTimeout(() => {
-                        alert('🎉 Your food has been delivered! Enjoy your meal!\n\nPlease pay the delivery boy with ' + getPaymentMethod());
-                        resetOrder();
-                    }, 3000);
-                }
-            }, 1500);
-        }
-        
-        function getPaymentMethod() {
-            const selected = document.querySelector('input[name="payment"]:checked').value;
-            return selected === 'cash' ? 'Cash' : 'Mobile Money';
-        }
-        
-        function resetOrder() {
-            cart = [];
-            renderCart();
-            const orderBtn = document.querySelector('.order-btn');
-            orderBtn.disabled = false;
-            
-            setTimeout(() => {
-                const statusDiv = document.getElementById('delivery-status');
-                statusDiv.className = 'delivery-status';
-            }, 5000);
-        }
-        
-        // Place order
-        function placeOrder() {
+        // Process order
+        async function processOrder() {
             if (cart.length === 0) {
-                alert('Please add items to your cart first!');
+                showNotification('Please add items to your cart first!', 'error');
                 return;
             }
             
+            const phone = document.getElementById('phone').value;
             const address = document.getElementById('address').value;
+            
+            if (!phone || phone.length < 9) {
+                showNotification('Please enter a valid contact number (e.g., 0971234567)', 'error');
+                return;
+            }
+            
             if (!address || address.trim() === '') {
-                alert('Please enter your delivery address in Kasama!');
+                showNotification('Please enter your delivery address', 'error');
                 return;
             }
             
             const paymentMethod = document.querySelector('input[name="payment"]:checked').value;
             const total = cart.reduce((sum, item) => sum + (item.price * item.quantity), 0);
+            const landmark = document.getElementById('landmark').value;
             
-            // Confirm order
-            const orderSummary = cart.map(item => `${item.name} x${item.quantity}`).join('\n');
-            const confirmation = confirm(
-                `📋 Order Summary:\n${orderSummary}\n\n💰 Total: ZMW ${total.toFixed(2)}\n💳 Payment: ${paymentMethod === 'cash' ? 'Cash on Delivery' : 'Mobile Money'}\n📍 Address: ${address}\n\nProceed with order?`
-            );
+            const fullAddress = landmark ? `${address} (${landmark})` : address;
             
-            if (confirmation) {
-                if (paymentMethod === 'mobile_money') {
-                    const phone = prompt('Enter your Mobile Money number (e.g., 097xxxxxx):');
-                    if (!phone || phone.length < 9) {
-                        alert('Invalid phone number. Please try again.');
-                        return;
-                    }
-                    alert(`✅ Payment of ZMW ${total.toFixed(2)} will be collected via Mobile Money from ${phone}`);
-                }
-                
-                // Start delivery simulation
-                simulateDelivery(address);
-                
-                // Show Google Maps directions in a new tab immediately
-                const encodedAddress = encodeURIComponent(address + ', Kasama, Zambia');
-                setTimeout(() => {
-                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}&travelmode=driving`, '_blank');
-                }, 1000);
+            if (paymentMethod === 'mobile_money') {
+                showPaymentModal(total, phone);
+            } else {
+                await createOrder(phone, fullAddress, paymentMethod, total);
             }
         }
-        
+
+        // Show payment modal for mobile money
+        function showPaymentModal(amount, phone) {
+            const modal = document.getElementById('paymentModal');
+            const paymentDetails = document.getElementById('paymentDetails');
+            
+            paymentDetails.innerHTML = `
+                <p><strong>Amount to pay:</strong> ZMW ${amount.toFixed(2)}</p>
+                <p><strong>Mobile Number:</strong> ${phone}</p>
+                <p>Send payment to:<br>
+                <strong>Airtel Money:</strong> 0971234567 (Kasama Eats)<br>
+                <strong>MTN Money:</strong> 0761234567 (Kasama Eats)</p>
+                <p>After sending, click confirm below:</p>
+                <input type="text" id="transactionId" placeholder="Transaction ID/Reference" required>
+            `;
+            
+            modal.style.display = 'block';
+            currentOrderData = { amount, phone, paymentMethod: 'mobile_money' };
+        }
+
+        let currentOrderData = null;
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            currentOrderData = null;
+        }
+
+        async function confirmPayment() {
+            const transactionId = document.getElementById('transactionId')?.value;
+            
+            if (!transactionId) {
+                showNotification('Please enter transaction ID', 'error');
+                return;
+            }
+            
+            closePaymentModal();
+            await createOrder(currentOrderData.phone, document.getElementById('address').value, 'mobile_money', currentOrderData.amount, transactionId);
+        }
+
+        // Create order in database
+        async function createOrder(phone, address, paymentMethod, total, transactionId = null) {
+            const orderData = {
+                phone: phone,
+                address: address,
+                landmark: document.getElementById('landmark').value,
+                items: [...cart],
+                total: total,
+                paymentMethod: paymentMethod,
+                transactionId: transactionId,
+                status: 'pending',
+                date: new Date().toISOString(),
+                location: currentLocation ? { lat: currentLocation.lat, lng: currentLocation.lng } : null
+            };
+            
+            try {
+                const orderId = await saveOrder(orderData);
+                showNotification(`Order #${orderId} created successfully!`, 'success');
+                
+                // Start delivery process
+                startDeliveryProcess(orderId, orderData);
+                
+                // Clear cart
+                cart = [];
+                renderCart();
+                
+                // Reload order history
+                loadOrderHistory();
+                
+            } catch (error) {
+                showNotification('Error creating order. Please try again.', 'error');
+                console.error(error);
+            }
+        }
+
+        // Start delivery process
+        function startDeliveryProcess(orderId, orderData) {
+            const statusDiv = document.getElementById('delivery-status');
+            const orderBtn = document.querySelector('.order-btn');
+            
+            statusDiv.className = 'delivery-status active';
+            statusDiv.innerHTML = `
+                <h4>🚚 Order #${orderId} - Delivery Tracking</h4>
+                <div class="delivery-boy-info">
+                    <strong>Delivery Boy:</strong> John Banda<br>
+                    <strong>Contact:</strong> 📞 +260 97 123 4567<br>
+                    <strong>Vehicle:</strong> 🛵 Motorcycle - Registration: KAS 1234
+                </div>
+                <p><strong>Delivery Address:</strong> ${orderData.address}</p>
+                <p><strong>Contact Number:</strong> ${orderData.phone}</p>
+                <div id="tracking-msg">📍 Order confirmed! Preparing your food...</div>
+                <div class="progress-bar">
+                    <div id="progress-fill" class="progress-fill">0%</div>
+                </div>
+            `;
+            
+            orderBtn.disabled = true;
+            
+            // Update order status to delivering
+            updateOrderStatus(orderId, 'delivering');
+            
+            let progress = 0;
+            const steps = [
+                { progress: 10, msg: '✅ Order confirmed! Restaurant preparing your food...' },
+                { progress: 30, msg: '🍳 Your food is being prepared by our chefs...' },
+                { progress: 50, msg: '🛵 Delivery boy is picking up your order...' },
+                { progress: 70, msg: '🚚 On the way to your location! ETA: 15 minutes...' },
+                { progress: 85, msg: '📍 Delivery boy is near your area...' },
+                { progress: 95, msg: '🔔 Delivery boy is at your doorstep!' }
+            ];
+            
+            let stepIndex = 0;
+            
+            deliveryInterval = setInterval(() => {
+                progress += Math.random() * 15 + 5;
+                
+                if (progress >= 100) {
+                    clearInterval(deliveryInterval);
+                    progress = 100;
+                    const fill = document.getElementById('progress-fill');
+                    if (fill) {
+                        fill.style.width = '100%';
+                        fill.textContent = '100%';
+                        fill.style.background = '#45a049';
+                    }
+                    
+                    // Update to delivered status
+                    updateOrderStatus(orderId, 'delivered', {
+                        deliveredAt: new Date().toISOString(),
+                        deliveryBoy: 'John Banda'
+                    });
+                    
+                    const msgDiv = document.getElementById('tracking-msg');
+                    if (msgDiv) {
+                        msgDiv.innerHTML = '✅ <strong>DELIVERED!</strong> Your food has been delivered successfully!<br>Thank you for ordering from Kasama Eats! ⭐⭐⭐⭐⭐';
+                        msgDiv.style.background = '#d4edda';
+                        msgDiv.style.padding = '10px';
+                        msgDiv.style.borderRadius = '5px';
+                        msgDiv.style.marginTop = '10px';
+                    }
+                    
+                    // Open Google Maps directions
+                    const encodedAddress = encodeURIComponent(orderData.address + ', Kasama, Zambia');
+                    window.open(`https://www.google.com/maps/dir/?api=1&destination=${encodedAddress}&travelmode=driving`, '_blank');
+                    
+                    setTimeout(() => {
+                        statusDiv.className = 'delivery-status';
+                        orderBtn.disabled = false;
+                        showNotification('Food delivered! Enjoy your meal! 🎉', 'success');
+                        loadOrderHistory();
+                    }, 5000);
+                    
+                } else if (stepIndex < steps.length && progress >= steps[stepIndex].progress) {
+                    const fill = document.getElementById('progress-fill');
+                    const msgDiv = document.getElementById('tracking-msg');
+                    
+                    if (fill) {
+                        fill.style.width = Math.min(progress, 100) + '%';
+                        fill.textContent = Math.floor(Math.min(progress, 100)) + '%';
+                    }
+                    
+                    if (msgDiv) {
+                        msgDiv.innerHTML = steps[stepIndex].msg;
+                    }
+                    
+                    stepIndex++;
+                } else {
+                    const fill = document.getElementById('progress-fill');
+                    if (fill) {
+                        fill.style.width = Math.min(progress, 99) + '%';
+                        fill.textContent = Math.floor(Math.min(progress, 99)) + '%';
+                    }
+                }
+            }, 2000);
+        }
+
+        // Show notification
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.style.position = 'fixed';
+            notification.style.top = '20px';
+            notification.style.right = '20px';
+            notification.style.padding = '15px 20px';
+            notification.style.backgroundColor = type === 'success' ? '#4CAF50' : '#f44336';
+            notification.style.color = 'white';
+            notification.style.borderRadius = '10px';
+            notification.style.zIndex = '10000';
+            notification.style.animation = 'slideIn 0.5s ease';
+            notification.style.boxShadow = '0 4px 6px rgba(0,0,0,0.1)';
+            notification.innerHTML = message;
+            
+            document.body.appendChild(notification);
+            
+            setTimeout(() => {
+                notification.style.opacity = '0';
+                notification.style.transition = 'opacity 0.5s';
+                setTimeout(() => notification.remove(), 500);
+            }, 3000);
+        }
+
+        // Auto-load orders when phone number changes
+        document.getElementById('phone').addEventListener('change', function() {
+            if (db) {
+                loadOrderHistory();
+            }
+        });
+
         // Initialize app
         function init() {
             renderMenu();
             initMap();
+            initDatabase();
         }
         
         // Start the app
